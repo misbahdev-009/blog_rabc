@@ -1,0 +1,63 @@
+{% extends "dashboard/base.html" %}
+{% block title %}{{ 'All posts' if sees_all else 'My posts' }}{% endblock %}
+{% block content %}
+<div class="topbar">
+  <div><h1>Hello, {{ user.name.split(' ')[0] }}</h1><div class="hint" style="margin:0">You are signed in as <span class="role role-{{ user.role }}">{{ user.role }}</span></div></div>
+  {% if can(user, 'post:create') %}<a class="btn" href="/dashboard/posts/new">Write a post</a>{% endif %}
+</div>
+
+<div class="stats">{% for label, n in stats %}<div class="stat"><b>{{ n }}</b><span>{{ label }}</span></div>{% endfor %}</div>
+
+<div class="two" style="grid-template-columns:1fr 300px">
+<div class="panel">
+  <form class="filters" method="get" action="/dashboard">
+    <input type="search" name="title" value="{{ title_q }}" placeholder="Search by title" aria-label="Search by title">
+    <select name="category" aria-label="Category"><option value="">All categories</option>
+      {% for c in categories %}<option value="{{ c.name }}" {{ 'selected' if c.name == category_q }}>{{ c.name }}</option>{% endfor %}</select>
+    <select name="status" aria-label="Status">
+      <option value="">Any status</option>
+      <option value="published" {{ 'selected' if status_q == 'published' }}>Published</option>
+      <option value="draft" {{ 'selected' if status_q == 'draft' }}>Draft</option></select>
+    <button class="btn btn-ghost" type="submit">Filter</button>
+  </form>
+  <div class="table-wrap">
+  <table>
+    <thead><tr><th>Title</th><th>Category</th><th>Status</th><th>Views</th><th>Actions</th></tr></thead>
+    <tbody>
+    {% for b in items %}
+      <tr>
+        <td><div class="t">{{ b.title }}</div><div class="s">by {{ b.author_name }} | {{ b.updated_at|date }}</div></td>
+        <td>{{ b.category or 'None' }}</td>
+        <td><span class="status {{ 'pub' if b.published else 'draft' }}">{{ 'Published' if b.published else 'Draft' }}</span></td>
+        <td>{{ b.views }}</td>
+        <td><div class="actions">
+          <a class="btn btn-ghost btn-sm" href="/blog/{{ b.slug }}" target="_blank" rel="noopener">View</a>
+          {% if can(user, 'post:update') %}
+            <a class="btn btn-ghost btn-sm" href="/dashboard/posts/{{ b.id }}/edit">Edit</a>
+            <form method="post" action="/dashboard/posts/{{ b.id }}/toggle">{{ csrf_field(request) }}<button class="btn btn-ghost btn-sm">{{ 'Unpublish' if b.published else 'Publish' }}</button></form>
+          {% endif %}
+          {% if can(user, 'post:delete') %}
+            <form method="post" action="/dashboard/posts/{{ b.id }}/delete" onsubmit="return confirm('Delete this post? This cannot be undone.')">{{ csrf_field(request) }}<button class="btn btn-danger btn-sm">Delete</button></form>
+          {% endif %}
+        </div></td>
+      </tr>
+    {% else %}
+      <tr><td colspan="5" style="text-align:center;padding:2.5rem;color:var(--muted)">No posts here yet.{% if can(user, 'post:create') %} <a href="/dashboard/posts/new" style="color:var(--blue);font-weight:600">Write the first one</a>{% endif %}</td></tr>
+    {% endfor %}
+    </tbody>
+  </table></div>
+  {% if pages > 1 %}
+  <div class="pager">
+    {% if page > 1 %}<a class="btn btn-ghost btn-sm" href="/dashboard?{{ base_qs }}&page={{ page - 1 }}">Previous</a>{% endif %}
+    <span>Page {{ page }} of {{ pages }}</span>
+    {% if page < pages %}<a class="btn btn-ghost btn-sm" href="/dashboard?{{ base_qs }}&page={{ page + 1 }}">Next</a>{% endif %}
+  </div>{% endif %}
+</div>
+
+<aside class="panel">
+  <h3 style="font:700 1.05rem var(--display);margin:0 0 .3rem">What your role can do</h3>
+  <p class="hint" style="margin:0 0 .8rem">Based on the <span class="role role-{{ user.role }}">{{ user.role }}</span> role.</p>
+  <ul class="perms">{% for p in my_perms %}<li>{{ p }}</li>{% endfor %}</ul>
+</aside>
+</div>
+{% endblock %}

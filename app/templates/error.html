@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% block title %}{{ code }} {{ title }} | Quillnote{% endblock %}
+{% block content %}
+<main class="section"><div class="wrap">
+  <div class="empty" style="max-width:560px;margin:3rem auto">
+    <div style="font:800 4.5rem/1 var(--display);letter-spacing:-.05em;color:var(--blue)">{{ code }}</div>
+    <h3>{{ title }}</h3>
+    <p style="color:var(--muted)">{{ message }}</p>
+    <div class="actions" style="justify-content:center">
+      <a class="btn" href="/">Go to posts</a>
+      {% if current_user %}<a class="btn btn-ghost" href="/dashboard">Open dashboard</a>{% else %}<a class="btn btn-ghost" href="/login">Log in</a>{% endif %}
+    </div>
+  </div>
+</div></main>
+{% endblock %}

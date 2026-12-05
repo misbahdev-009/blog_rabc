@@ -1,0 +1,26 @@
+{% extends "dashboard/base.html" %}
+{% block title %}{{ 'Edit post' if post and post.id else 'Write a post' }}{% endblock %}
+{% block content %}
+{% set editing = post and post.id %}
+<div class="topbar"><h1>{{ 'Edit post' if editing else 'Write a post' }}</h1><a class="btn btn-ghost" href="/dashboard">Back to posts</a></div>
+{% if error %}<div class="alert error" role="alert">{{ error }}</div>{% endif %}
+<form method="post" action="{{ '/dashboard/posts/' ~ post.id ~ '/edit' if editing else '/dashboard/posts/new' }}">
+{{ csrf_field(request) }}
+<div class="two">
+  <div class="panel">
+    <div class="field"><label for="title">Title</label><input id="title" name="title" required minlength="3" maxlength="150" value="{{ post.title if post }}"></div>
+    <div class="field"><label for="excerpt">Short summary</label><input id="excerpt" name="excerpt" maxlength="300" value="{{ post.excerpt if post }}"><div class="hint">Shown on post cards. Leave empty to use the first lines.</div></div>
+    <div class="field"><label for="content">Content</label><textarea id="content" name="content" required minlength="10">{{ post.content if post }}</textarea><div class="hint">Markdown works: # headings, **bold**, - lists, &gt; quotes and fenced code.</div></div>
+  </div>
+  <div class="panel">
+    <div class="field"><label for="category">Category</label>
+      <select id="category" name="category"><option value="">No category</option>
+        {% for c in categories %}<option value="{{ c.name }}" {{ 'selected' if post and post.category == c.name }}>{{ c.name }}</option>{% endfor %}
+      </select></div>
+    <div class="field"><label for="tags">Tags</label><input id="tags" name="tags" placeholder="python, fastapi, mongodb" value="{{ post.tags|join(', ') if post and post.tags }}"><div class="hint">Separate tags with commas.</div></div>
+    <div class="field"><label class="check"><input type="checkbox" name="published" value="true" {{ 'checked' if (not post) or post.published }}> Publish on the site</label><div class="hint">Untick to save as a draft.</div></div>
+    <button class="btn" type="submit" style="width:100%">{{ 'Save changes' if editing else 'Create post' }}</button>
+  </div>
+</div>
+</form>
+{% endblock %}

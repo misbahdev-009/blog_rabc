@@ -1,0 +1,21 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>{% block title %}Dashboard{% endblock %} | Quillnote</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;600;700;800&family=Source+Serif+4:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="{{ url_for('static', path='css/style.css') }}"></head>
+<body><div class="admin">
+<aside class="side">
+  <a class="brand" href="/dashboard"><i></i>Quillnote</a>
+  <nav>
+    <a href="/dashboard" class="{{ 'on' if active == 'posts' }}">{{ 'All posts' if can(user, 'post:read_all') else 'My posts' }}</a>
+    {% if can(user, 'post:create') %}<a href="/dashboard/posts/new" class="{{ 'on' if active == 'new' }}">Write a post</a>{% endif %}
+    {% if can(user, 'category:manage') %}<a href="/dashboard/categories" class="{{ 'on' if active == 'categories' }}">Categories</a>{% endif %}
+    {% if can(user, 'user:manage') %}<a href="/dashboard/users" class="{{ 'on' if active == 'users' }}">Users and roles</a>{% endif %}
+    <a href="/" target="_blank" rel="noopener">View site</a>
+    <a href="/docs" target="_blank" rel="noopener">API docs</a>
+  </nav>
+  <div class="who"><b>{{ user.name }}</b>{{ user.email }}<br><span class="role role-{{ user.role }}" style="margin:.4rem 0 .5rem;display:inline-block">{{ user.role }}</span><br><a href="/logout" style="color:var(--lemon);font-weight:600">Log out</a></div>
+</aside>
+<main class="main">
+  {% if request.query_params.get('msg') %}<div class="alert {{ 'error' if request.query_params.get('kind') == 'error' else 'success' }}" role="status">{{ request.query_params.get('msg') }}</div>{% endif %}
+  {% block content %}{% endblock %}
+</main></div></body></html>

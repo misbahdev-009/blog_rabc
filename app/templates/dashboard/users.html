@@ -1,0 +1,52 @@
+{% extends "dashboard/base.html" %}
+{% block title %}Users and roles{% endblock %}
+{% block content %}
+<div class="topbar"><h1>Users and roles</h1></div>
+<div class="two">
+  <div class="panel">
+    <div class="table-wrap">
+    <table>
+      <thead><tr><th>User</th><th>Role</th><th>Actions</th></tr></thead>
+      <tbody>
+      {% for u in rows %}
+        <tr>
+          <td><div class="t">{{ u.name }}{% if u.email == user.email %} <span class="s">(you)</span>{% endif %}</div><div class="s">{{ u.email }}</div></td>
+          <td>
+            {% if u.email == user.email %}
+              <span class="role role-{{ u.role }}">{{ u.role }}</span>
+            {% else %}
+            <form class="actions" method="post" action="/dashboard/users/{{ u.id }}/role">
+              {{ csrf_field(request) }}
+              <select name="role" aria-label="Role for {{ u.name }}" style="width:auto;padding:.4rem .6rem">
+                {% for r in roles %}<option value="{{ r }}" {{ 'selected' if r == u.role }}>{{ r }}</option>{% endfor %}
+              </select>
+              <button class="btn btn-ghost btn-sm" type="submit">Change role</button>
+            </form>
+            {% endif %}
+          </td>
+          <td>
+            {% if u.email != user.email %}
+            <form method="post" action="/dashboard/users/{{ u.id }}/delete" onsubmit="return confirm('Delete this user? This cannot be undone.')">
+              {{ csrf_field(request) }}<button class="btn btn-danger btn-sm">Delete</button>
+            </form>
+            {% else %}<span class="s">Protected</span>{% endif %}
+          </td>
+        </tr>
+      {% endfor %}
+      </tbody>
+    </table></div>
+  </div>
+  <div class="panel">
+    <h3 style="font:700 1.1rem var(--display);margin:0 0 1rem">Create a user</h3>
+    <form method="post" action="/dashboard/users">
+      {{ csrf_field(request) }}
+      <div class="field"><label for="name">Full name</label><input id="name" name="name" required minlength="2"></div>
+      <div class="field"><label for="email">Email</label><input id="email" type="email" name="email" required></div>
+      <div class="field"><label for="password">Password</label><input id="password" type="password" name="password" required minlength="6"></div>
+      <div class="field"><label for="role">Role</label>
+        <select id="role" name="role">{% for r in roles %}<option value="{{ r }}" {{ 'selected' if r == 'writer' }}>{{ r }}</option>{% endfor %}</select></div>
+      <button class="btn" type="submit" style="width:100%">Create user</button>
+    </form>
+  </div>
+</div>
+{% endblock %}
